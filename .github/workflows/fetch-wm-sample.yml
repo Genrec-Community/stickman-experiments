@@ -1,0 +1,28 @@
+name: Fetch washing machine sample artifact
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download artifact and stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dl samples
+          gh run download 47164609553 -n washing-machine-c3-sample -D dl
+          ls -la dl
+          cp dl/stickman.mp4 samples/washing-machine-c3-sample.mp4
+          cp dl/metadata.json samples/washing-machine-c3-metadata.json
+          cp dl/NOTES.md samples/washing-machine-c3-NOTES.md
+          ffprobe -v error -show_entries stream=width,height,duration -of csv=p=0 samples/washing-machine-c3-sample.mp4 || true
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add samples/washing-machine-c3-sample.mp4 samples/washing-machine-c3-metadata.json samples/washing-machine-c3-NOTES.md
+          git commit -m "Add washing machine C3 sample for review"
+          git push
