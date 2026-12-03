@@ -1,0 +1,636 @@
+name: washing-machine-c3-experiment
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Topic for the C3 animated 3D-world explainer'
+        required: true
+        default: 'How a washing machine works'
+permissions:
+  contents: read
+concurrency:
+  group: washing-machine-c3-experiment
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Force topic and style (no queue in the experiment repo)
+        run: |
+          mkdir -p /home/runner/w/out /home/runner/w/tmp
+          echo "${{ inputs.topic }}" > /home/runner/w/topic.txt
+          echo "C3" > /home/runner/w/style.txt
+          echo "manual-washing-machine" > /home/runner/w/topic_id.txt
+      - name: Fetch channel skills from the production repo
+        run: |
+          git clone --depth 1 https://github.com/Genrec-Community/youtube-shorts-automation /tmp/prod
+          mkdir -p $GITHUB_WORKSPACE/skills
+          cp -r /tmp/prod/skills/* $GITHUB_WORKSPACE/skills/
+          ls $GITHUB_WORKSPACE/skills
+      - name: Install system + media deps
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+          sudo fallocate -l 6G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile || echo 'swap not enabled'
+          npm install -g opencode-ai@1.19.6
+          mkdir -p $HOME/w/project $HOME/w/out $HOME/w/tmp
+          echo "start $(date +%s)" > $HOME/w/out/timing.txt
+      - name: Agent chooses the style for this topic (AUTO rows only)
+        run: |
+          cd $HOME/w
+          if [ "$(cat style.txt)" = "AUTO" ]; then
+            T="$(cat topic.txt)"; ID="$(cat topic_id.txt)"
+            rm -f choice.txt
+            P="Pick the single best visual template for a 45-second vertical explainer Short on this topic: ${T}. Options: A5 = historical cartoon (people, eras, human stories, history, society, health and the body); B7 = pixel-art theater (games, tech, process, cause and effect, small characters acting things out); H1 = Bauhaus poster motion graphics, no characters (abstract ideas, math, physics, light and sound, economics, systems, data). Write ONLY the code A5 or B7 or H1 into the file /home/runner/w/choice.txt, nothing else, then stop."
+            ( OPENCODE_CONFIG_CONTENT='{"permission":{"external_directory":"allow","bash":"allow","edit":"allow","webfetch":"deny"}}' opencode run -m opencode/deepseek-v4.1-flash-free "$P" > choose.log 2>&1 & )
+            for _ in $(seq 1 18); do [ -s choice.txt ] && break; sleep 5; done
+            sleep 2; pkill -9 -f "opencode run" || true
+            C="$(tr -dc 'A-Za-z0-9' < choice.txt 2>/dev/null | tr a-z A-Z | head -c 2)"
+            case "$C" in A5|B7|H1) echo "agent chose $C";; *) N=$(echo "$ID" | tr -dc 0-9); C=$(echo "A5 B7 H1" | cut -d' ' -f$(( (${N:-0} % 3) + 1 ))); echo "agent choice unusable, fallback by id: $C";; esac
+            echo "$C" > style.txt
+          fi
+          echo "STYLE=$(cat style.txt)"
+      - name: Fetch the stickman-video-director skill
+        run: |
+          git clone --depth 1 https://github.com/kaomei/stickman-video-director $HOME/w/svd
+          cd $HOME/w/svd/skills/directing-stickman-videos
+          npm ci
+          node scripts/autopilot.mjs doctor || true
+          if [ "$(cat $HOME/w/style.txt 2>/dev/null)" = "H1" ]; then
+            git clone --depth 1 https://github.com/alchaincyf/huashu-art-motion $HOME/w/hm
+            sudo apt-get install -y fonts-noto-cjk || true
+            pip install uv playwright
+            python3 -m playwright install --with-deps chromium
+          fi
+      - name: Prepare supplied animated3D-world project (C3 only)
+        run: |
+          if [ "$(cat /home/runner/w/style.txt)" = "C3" ]; then
+            python3 - <<'C3PY'
+          import urllib.request,hashlib,zipfile,io,os
+          u='https://drive.usercontent.google.com/download?id=1LodoXvVGhZIdGhFihdLWFDq4mkjtsl0w&export=download&confirm=t'
+          b=urllib.request.urlopen(u,timeout=120).read()
+          assert hashlib.sha256(b).hexdigest()=='d53ce0d8896c064da3f3d02bf1a695939e7a9f4bdb44caa5d03bd65f521fa6fb','supplied project changed; stop rather than silently switch'
+          root='/home/runner/w/project'
+          z=zipfile.ZipFile(io.BytesIO(b))
+          for n in z.namelist():
+              dest=os.path.realpath(os.path.join(root,n))
+              assert dest.startswith(root+'/'),'unsafe archive path'
+          z.extractall(root)
+          import shutil
+          # Owner re-zips with a top-level wrapper folder; flatten it to the project root.
+          if not os.path.exists(root+'/.claude/skills/animated-shorts/SKILL.md'):
+              subs=[d for d in os.listdir(root) if os.path.isdir(os.path.join(root,d))]
+              assert len(subs)==1,'unexpected archive layout: '+repr(subs)
+              w=os.path.join(root,subs[0])
+              for n in os.listdir(w):
+                  shutil.move(os.path.join(w,n),root)
+              os.rmdir(w)
+          shutil_src=root+'/.claude/skills/animated-shorts/SKILL.md'
+          open(root+'/SKILL.md','w').write(open(shutil_src).read())
+          # Never reuse example narration or finished media in a new episode.
+          import shutil
+          shutil.rmtree(root+'/public',ignore_errors=True)
+          os.makedirs(root+'/public/ep1',exist_ok=True)
+          C3PY
+            cd /home/runner/w/project
+            ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci
+            npx remotion browser ensure
+          fi
+      - name: Cache pip + TTS models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            /home/runner/w/kokoro.onnx
+            /home/runner/w/voices.bin
+            /home/runner/w/tinyvoca
+          key: stickman-tts-v2
+      - name: Prepare local narration route (edge-tts Andrew default, tiny-voca fallback, free)
+        run: |
+          pip install kokoro-onnx==0.6.1 soundfile==0.14.0 edge-tts git+https://github.com/n4ze3m/dizione
+          cd $HOME/w
+          [ -s kokoro.onnx ] || curl -fsSL -o kokoro.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -s voices.bin ] || curl -fsSL -o voices.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          mkdir -p tinyvoca/phonemizer
+          [ -s tinyvoca/model.onnx ] || curl -fsSL -o tinyvoca/model.onnx https://huggingface.co/n4ze3m/tiny-voca/resolve/main/onnx/model.onnx
+          [ -s tinyvoca/config.json ] || curl -fsSL -o tinyvoca/config.json https://huggingface.co/n4ze3m/tiny-voca/resolve/main/config.json
+          for f in align.json g2p.json g2p.npz homographs.json lexicon.json lexicon.tsv sources.json; do
+            [ -s "tinyvoca/phonemizer/$f" ] || curl -fsSL -o "tinyvoca/phonemizer/$f" "https://huggingface.co/n4ze3m/tiny-voca/resolve/main/phonemizer/$f"
+          done
+          cat > $HOME/w/tts.py <<'TTS_PY'
+          import os, re, sys
+          import numpy as np, soundfile as sf
+
+          ENGINE = os.environ.get('TTS_ENGINE', 'edge').strip().lower()
+          VOCA_DIR = os.environ.get('TINYVOCA_DIR', '/home/runner/w/tinyvoca')
+          KOKORO_ONNX = os.environ.get('KOKORO_ONNX', '/home/runner/w/kokoro.onnx')
+          KOKORO_VOICES = os.environ.get('KOKORO_VOICES', '/home/runner/w/voices.bin')
+
+          def synth_kokoro(text, out, voice):
+              from kokoro_onnx import Kokoro
+              k = Kokoro(KOKORO_ONNX, KOKORO_VOICES)
+              s, sr = k.create(text, voice=voice or 'am_michael', speed=1.12, lang='en-us')
+              sf.write(out, s, sr)
+              return len(s) / sr
+
+          def synth_tinyvoca(text, out, voice):
+              os.environ.setdefault('DIZIONE_DATA', VOCA_DIR + '/phonemizer')
+              import onnxruntime as ort, dizione
+              session = ort.InferenceSession(VOCA_DIR + '/model.onnx')
+              vid = 1 if (voice or '').upper() == 'M2' else 0
+              one = lambda v: np.array([v], dtype=np.float32)
+              chunks = []
+              for part in re.split(r'(?<=[.!?])\s+', text.strip()):
+                  part = part.strip()
+                  if not part:
+                      continue
+                  if part[-1] not in '.!?':
+                      part += '.'
+                  ph = dizione.phonemize(part)
+                  audio, _ = session.run(None, {
+                      'tokens': np.array([ph.ids], dtype=np.int64),
+                      'stress': np.array([ph.stress], dtype=np.int64),
+                      'voice': np.array([vid], dtype=np.int64),
+                      'speed': one(1.0),
+                      'pitch_shift': one(0.0),
+                      'pitch_range': one(1.0),
+                  })
+                  chunks.append(audio[0])
+              if not chunks:
+                  raise SystemExit('nothing pronounceable in text')
+              wave = np.concatenate(chunks)
+              peak = float(np.abs(wave).max())
+              if peak > 0.99:
+                  wave = wave * (0.99 / peak)
+              sf.write(out, wave, 24000)
+              return len(wave) / 24000
+
+          def synth_edge(text, out):
+              import asyncio, time, subprocess, tempfile
+              import edge_tts
+              mp3 = os.path.join(tempfile.gettempdir(), 'edge_tts.mp3')
+              last = None
+              for _ in range(8):
+                  try:
+                      if os.path.exists(mp3):
+                          os.remove(mp3)
+                      asyncio.run(edge_tts.Communicate(text, 'en-US-AndrewMultilingualNeural', rate='+12%').save(mp3))
+                      if os.path.getsize(mp3) > 2000 and subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mp3, '-ar', '24000', '-ac', '1', out]).returncode == 0:
+                          return sf.info(out).duration
+                  except Exception as e:
+                      last = e
+                  time.sleep(3)
+              raise RuntimeError('edge-tts gave no audio after 8 attempts: %s' % last)
+
+          text, out = sys.argv[1], sys.argv[2]
+          voice = sys.argv[3] if len(sys.argv) > 3 else None
+          used = ENGINE
+          if ENGINE == 'kokoro':
+              secs = synth_kokoro(text, out, voice)
+          elif ENGINE == 'edge':
+              try:
+                  secs = synth_edge(text, out)
+              except Exception as e:
+                  print('edge-tts failed, falling back to tiny-voca:', str(e)[:200])
+                  used = 'tinyvoca'
+                  secs = synth_tinyvoca(text, out, voice or 'F2')
+          else:
+              secs = synth_tinyvoca(text, out, voice or 'F2')
+          # Voice polish (user-requested): highpass, EQ, compressor, tighten pauses. Falls back to the raw narration if ffmpeg fails.
+          import subprocess, tempfile
+          VOICE_CHAIN = ('highpass=f=80,equalizer=f=140:t=q:w=1.2:g=3.5,equalizer=f=4500:t=q:w=1.5:g=2.5,'
+                         'acompressor=threshold=-18dB:ratio=3:attack=5:release=50,'
+                         'silenceremove=stop_periods=-1:stop_duration=0.12:stop_threshold=-45dB,alimiter=limit=0.95')
+          EDGE_CHAIN = VOICE_CHAIN.replace('stop_duration=0.12', 'stop_duration=0.35')
+          raw_tts = os.path.join(tempfile.gettempdir(), 'raw_tts.wav')
+          os.replace(out, raw_tts)
+          try:
+              ok = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', raw_tts, '-af', (EDGE_CHAIN if used == 'edge' else VOICE_CHAIN), out]).returncode == 0 and sf.info(out).duration > 0.2
+          except Exception:
+              ok = False
+          if not ok:
+              print('voice filter failed, using raw narration')
+              os.replace(raw_tts, out)
+          secs = sf.info(out).duration
+          print('wrote', out, round(secs, 2), 'seconds via', used)
+          TTS_PY
+          python3 $HOME/w/tts.py 'Narration route check.' $HOME/w/out/tts-check.wav
+      - name: Fetch open-source music bed (C3 only)
+        run: |
+          if [ "$(cat /home/runner/w/style.txt)" = "C3" ]; then
+            mkdir -p /home/runner/w/music
+            python3 - <<'MUSPY'
+          import urllib.request, hashlib, datetime
+          TRACKS = [
+            ("Wholesome", "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wholesome.mp3", "9eadc79a1a2cb68cd63be1432ebf8f8ae3387cb9d2e85f9b8dbc74ba5a96b231"),
+            ("Deliberate Thought", "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deliberate%20Thought.mp3", "243d5543c930bf54e95868bab9da860e67ce8835e3698881fda287bc58cc343f"),
+            ("Airport Lounge", "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Airport%20Lounge.mp3", "e20d316b541c72690a3b0311c9f3d40fd00717359ab7567d7df82a9316c1dec4"),
+          ]
+          name, url, sha = TRACKS[datetime.date.today().toordinal() % len(TRACKS)]
+          ok = False
+          try:
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              b = urllib.request.urlopen(req, timeout=180).read()
+              ok = hashlib.sha256(b).hexdigest() == sha
+          except Exception as e:
+              print("music fetch failed:", e)
+          if ok:
+              open("/home/runner/w/music/bed.mp3", "wb").write(b)
+              open("/home/runner/w/music/track.txt", "w").write(name)
+              open("/home/runner/w/music/attribution.txt", "w").write('Music: "' + name + '" by Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)')
+              print("music bed ready:", name)
+          else:
+              print("no music bed; C3 uses the code-sound fallback")
+          MUSPY
+            if [ -s /home/runner/w/music/bed.mp3 ]; then
+              cat > /home/runner/w/music-mix.sh <<'MIXSH'
+          #!/bin/bash
+          # Mix the pinned open-source music bed quietly under the narration into public/<ep>/mix.wav.
+          set -e
+          PROJ="$1"; EP="${2:-ep1}"
+          TOTAL=$(python3 -c "import json; print(json.load(open('$PROJ/episodes/$EP/timing.json'))['total'] + 0.7)")
+          FADE=$(python3 -c "print(max(0.0, $TOTAL - 3.0))")
+          ffmpeg -y -v error -stream_loop -1 -i /home/runner/w/music/bed.mp3 -i "$PROJ/public/$EP/voice.wav" \
+            -filter_complex "[0:a]atrim=0:${TOTAL},asetpts=PTS-STARTPTS,volume=0.18,afade=t=in:st=0:d=2,afade=t=out:st=${FADE}:d=3[bed];[1:a]aformat=sample_rates=44100:channel_layouts=stereo[vox];[bed][vox]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]" \
+            -map "[aout]" -ar 44100 -ac 2 -c:a pcm_s16le "$PROJ/public/$EP/mix.wav"
+          echo "ATTRIBUTION: $(cat /home/runner/w/music/attribution.txt)"
+          MIXSH
+              chmod +x /home/runner/w/music-mix.sh
+            fi
+          fi
+      - name: OpenCode directs and renders the stickman Short (deepseek-v4.1-flash-free)
+        working-directory: /home/runner/w
+        run: |
+          TOPIC="$(cat $HOME/w/topic.txt)"; STYLE="$(cat $HOME/w/style.txt)"
+          SKILL_DIR=/home/runner/w/svd/skills/directing-stickman-videos; KIND="stickman explainer Short"
+          case "$STYLE" in
+            C3) SKILL_DIR=/home/runner/w/project; KIND="animated explainer with2D drawn characters/objects in3D sets"; STYLE_NAME="C3 Animated3D-world Cartoon (same engine as tanker experiment)"; STYLE_REF=".claude/skills/animated-shorts/SKILL.md, src/engine/Stage.tsx and src/ep1 examples"
+                ROUTE="Use the supplied Three.js plus Remotion project already installed at /home/runner/w/project. Preserve its Stage/Toon/kit camera and lighting grammar. Rewrite src/ep1 sets/cast/shots and episodes/ep1 story/shots/timing/sound for THIS topic, never the bundled London example. At least7 distinct lit3D sets or mechanism cutaways, camera glides, readable large captions,2D drawn characters only where useful. No talking presenter, flat slideshow, stock footage or claimed physical simulation. Use channel python /home/runner/w/tts.py for each narration shot, concatenate their WAVs and write exact measured shot starts/ends and per-word timing in the existing timing.json schema (w,start,end). For the sound bed: if /home/runner/w/music-mix.sh exists, do NOT run scripts/sound.mjs; after public/ep1/voice.wav and episodes/ep1/timing.json are final, run bash /home/runner/w/music-mix.sh /home/runner/w/project ep1 to mix a pinned open-source Kevin MacLeod music track quietly under the narration into public/ep1/mix.wav, then copy the ATTRIBUTION line it prints verbatim into metadata.json's description. Only if that script is missing or fails, generate the old low-volume code sound with scripts/sound.mjs ep1 as a fallback. Do not call the template voice.mjs or substitute voice/model. Modify composition Short only as needed; keep1080x1920/30fps. DO NOT render the full MP4 in the agent session. Write metadata.json and NOTES.md to /home/runner/w/out, run npx tsc --noEmit, then write /home/runner/w/out/c3-ready.flag last and stop. A later deterministic step renders the exact saved project. The ready flag is progress, not a finished video." ;;
+            A5) STYLE_NAME="Style 5 Historical Cartoon (code-rendered approximation)"; STYLE_REF="references/historical-cartoon.md and references/a1-a5-direction.md (the drawing grammar and era guidance only)"
+                ROUTE="A5 is one of the Skill's A (Model Engine) styles, which normally depend on external AI video generation. That is NOT available here (free-only, headless CI). Build the video with project-local code: draw each scene as 2D vector/canvas frames at native 1080x1920 (the Skill's node runtime has @napi-rs/canvas and sharp; SVG rasterized is fine) following the style's drawing grammar (character look, palette, painted-style backgrounds, expressive simple faces, caption-safe layout), animate with real motion, mux with the narration and a locally synthesized quiet music bed, encode with ffmpeg. Render at the full 1080x1920 from the start; do not drop to 720p for speed (if it is slow, simplify scenes instead). State plainly in NOTES.md that this is a code-rendered approximation of the style, not generated video." ;;
+            H1) SKILL_DIR=/home/runner/w/hm; KIND="explainer Short with no characters (Bauhaus poster motion graphics)"; STYLE_NAME="H1 Bauhaus Poster Motion (huashu-art-motion)"; STYLE_REF="its track steps: shot list template, storyboard lint, then the engine"
+                ROUTE="HARD ORDER OF WORK FOR H1: as soon as the narration script is final and the narration wav is measured, write /home/runner/w/out/metadata.json and /home/runner/w/out/NOTES.md (first version) BEFORE building scenes or rendering anything; update NOTES.md at the end. The skill film_gate result yellow is ACCEPTABLE: make at most ONE fix pass on its findings, then ship the video. Never tune the gate beyond that, a late video with no metadata counts as a failed run. H1 uses the installed huashu-art-motion skill at /home/runner/w/hm INSTEAD of the stickman Skill (ignore any mention of the stickman Skill below). Work in the skill's track: write the shot list per references/shot-list template, lock ONE visual language for the whole film (flat 1920s Bauhaus poster look: cream paper, ink-black geometry, flat red/blue/yellow accents, thick rules, no gradients, no people), run scripts/storyboard_lint.py, copy scripts/engine into the project, build about 10 custom scenes as a film folder under engine/demos/<name>/, render with: cd <project>/engine && uv run --with playwright python render.py --film demos/<name> --width 1080 --height 1920 --fps 30 --crf 16 --out /home/runner/w/tmp/silent.mp4, then mux the narration (ffmpeg, -af apad, aac) to /home/runner/w/out/stickman.mp4 and run scripts/film_gate.py on it. All on-screen text and narration are English (the skill docs are Chinese). Captions are the narration verbatim, 2-3 word or clause chunks, large and readable on a cream strip. Skill human or independent review gates cannot run headless: record them in NOTES.md as bypassed." ;;
+            *) STYLE="B7"; STYLE_NAME="B7 Pixel Theater"; STYLE_REF="references/b7-pixel-theater.md, references/b7-native-portrait.md, references/b7-review.md"
+                ROUTE="B7 is a project-local code style: follow references/b7-pixel-theater.md and its 9:16 portrait contract (native 180x320 canvas enlarged 6x to 1080x1920), using the Skill's bundled pixel/ending helpers with reviewed project-local code. Inspect the bundled reference films as the reference mandates. For all colored-word subtitles use the installed project/b7_pixel_primitives.py draw_word_caption(image, full_line, highlight_index, y=264). Pass the complete original line WITH literal spaces, never concatenate tokens, never hand-position words or trim space-only tokens. This helper measures and draws the same full-line advances, with explicit blank word gaps. If a cue overflows, split at an earlier semantic boundary, never remove spaces. Run its caption geometry tests and retain cue text/timing. Do not overwrite or recopy this patched helper from elsewhere." ;;
+          esac
+          SHIP_RULE="The moment the final MP4 renders, FIRST copy it to /home/runner/w/out/stickman.mp4, then write metadata.json, then NOTES.md, then stop."
+          if [ "$STYLE" = "C3" ]; then SHIP_RULE="C3 exception: do not render full video here. Finish the complete source, narration, timing, sound, metadata and NOTES; write c3-ready.flag last. The next deterministic step renders and validates it."; fi
+          VARIETY=""
+          if [ "$STYLE" != "H1" ]; then
+            VARIETY=$(cat <<'VAR_EOF'
+          Visual variety contract (this overrides any Skill wording about minimalist, dark-canvas, one-room or single-scene visuals; the Scenario-First hook may open in one place, but the explanation must travel):
+          - Use at least 7 clearly different backdrops or sets (a different background, palette or composition, not just a changed prop), and change set every 4 to 6 seconds. Never hold the same background longer than 8 seconds.
+          - Show the idea literally in the world: for each mechanism step go to a new location or a cutaway view (inside the device, a street, a different room, a landscape, a diagram stage). Bring in supporting characters and props where they help. The ending may return to the opening set to close the loop.
+          - Give every beat a visual_cue that names its backdrop, and list the backdrops under a Backdrops heading in NOTES.md.
+          - Keep all style rules, caption rules and the 1080x1920 portrait contract.
+          VAR_EOF
+            )
+          fi
+          cat > $HOME/w/PROMPT.md <<PROMPT_EOF
+          You are producing ONE vertical YouTube Short with the installed Skill at ${SKILL_DIR} (read its SKILL.md, then the references it routes you to). Work non-interactively in this CI environment; ask no questions.
+
+          Assignment: a ${KIND} of 40-52 seconds when narrated (130-150 words of narration, hard ceiling 55 seconds and 160 words), visual style: ${STYLE_NAME}, native 9:16 portrait at EXACTLY 1080x1920 pixels (never 720x1280 or any lower resolution), English, on this topic: "${TOPIC}"
+
+          Script: FIRST read $GITHUB_WORKSPACE/skills/things-explained-scriptwriter/SKILL.md and follow it exactly. It is the channel scriptwriting skill (Scenario-First, Name-Drop, Mechanism, Loop; 130-150 words; TTS prosody rules; Part A narration text and Part B scene beats). Its structure, style and length rules win over anything else about script writing, including the older $GITHUB_WORKSPACE/framework.md (use framework.md only for its Section 4 audio and caption rules: 2-3 word caption chunks with one highlighted keyword, subtle background bed around -30dB, low-volume transition SFX). Do NOT apply framework.md Section 3 dark-canvas visual spec - the stickman styles keep their own look. The narration you synthesize must be the Part A text verbatim, and put Part A and Part B into NOTES.md. Where the skill conflicts with the editorial standard below on facts, caveats or sensitivity, the editorial standard wins.
+
+          Hard constraints (these override any Skill suggestion):
+          - Free-only: no paid or credentialed services, no API keys, no browser-driven generation, no external media downloads of unclear license.
+          - Route: ${ROUTE}
+          - Project folder: /home/runner/w/project (outside the Skill, as required). Final video must be exactly 1080x1920, 30 fps, H.264 + AAC; verify with ffprobe before finishing and re-render at full size if it is smaller.
+          - Narration TTS: the project's configured local route is python3 /home/runner/w/tts.py "<text>" <out.wav> (the channel voice, already en-US neural at +12% with the channel EQ and light pause trimming applied automatically; do not post-process it, do not pick a voice or engine, and use the measured duration of the returned wav for timing). Do not attempt other TTS providers or engines. Voice cloning is forbidden.
+          - Music/SFX: only what the Skill can synthesize locally or its own bundled assets, plus the workflow-pinned open-source C3 music bed (mixed via /home/runner/w/music-mix.sh when present); skip anything else needing downloads or licenses. If you use any CC-BY asset (the C3 bed is CC-BY 4.0), its full attribution line goes into metadata.json's description.
+          - Human-approval gates: where the Skill requires a human preview or design approval that is impossible in this headless CI, proceed with the most conservative choice and record exactly which gates were bypassed in NOTES.md; never fabricate an approval or acceptance.
+          - Keep total runtime under 105 minutes of compute. Do not stop to ask or to summarize before the MP4 exists: keep working with tools until it does. Use /home/runner/w/tmp for scratch files, never /tmp.
+          - Ship order: ${SHIP_RULE} Do NOT run the style's visual/image review in this session and never open image or PNG files here (image reads have hung this model mid-run); a separate workflow step does the pixel QA after you finish.
+
+          ${VARIETY}
+
+          Editorial standard (the script becomes spoken narration and captions verbatim):
+          - The scriptwriter skill sets the hook and structure (scenario first, name the term only after it). No clickbait lies, no fake urgency.
+          - Every factual claim must be true and widely supported. Never invent studies, names or numbers. Qualify single-study claims in a few words; distinguish "no convincing evidence" from "proven no effect".
+          - Religion, culture and living traditions: describe beliefs as beliefs ("followers believe..."), no mockery or satire of any faith, no deity or sacred figure depicted as a character or caricature, no invented doctrines, dates or numbers.
+          - No medical advice and no self-experiment instructions, ever. For health-adjacent topics, end with what the evidence supports.
+
+          Do this:
+          1. Read SKILL.md and ${STYLE_REF} (for B7 this is the 9:16 portrait contract; for A5 the historical-cartoon grammar). Run the style's workflow query as directed.
+          2. Write the script exactly per the scriptwriter skill (Part A narration and Part B beats), then produce narration with the local TTS route.
+          3. Build the project per the route above. For C3 stop at validated complete project and c3-ready.flag; other styles render final MP4 at1080x1920.
+          4. For non-C3 copy final MP4 to /home/runner/w/out/stickman.mp4. For C3 deterministic renderer does this after your source handoff.
+          5. Metadata: FIRST read $GITHUB_WORKSPACE/skills/youtube-shorts-metadata-generator/SKILL.md and apply it to your final Part A narration text. Write /home/runner/w/out/metadata.json (valid JSON, no comments) with these keys:
+             "title": the skill's recommended_title (under 55 characters, the curiosity hook in the first 5 words, no spoiler of the ending, no misleading promise),
+             "titles": {"option_a_curiosity": "...", "option_b_contrarian": "...", "option_c_search_hybrid": "..."},
+             "detected_concept": "official name of the concept", "primary_niche": "Psychology | Math | Philosophy | Science | Behavioral Economics",
+             "description": "per the skill: a keyword-rich hook summary of 2 sentences (25-35 words, not the raw script), then 2-3 plain honest sentences about what the video explains (total about 120-180 words), then one comment-bait question line (10-15 words). NO hashtags inside the description (the upload script appends them at the bottom). No sources list. Include any required asset attribution line here.",
+             "hashtags": ["4-5 tags WITHOUT the # symbol, lowercase, must include shorts, never more than 5"]
+             Skip the skill's pinned comment section entirely: do not write any pinned_comment.
+             Every claim in the title, description and comment must be true and supported by the script; the editorial standard above applies to metadata too (no invented facts, no medical advice, beliefs described as beliefs).
+          6. Write /home/runner/w/out/NOTES.md: style, script, what worked, renderer complaints, bypassed gates, render time.
+          7. If a step fails twice, simplify scope rather than repeating it. For C3 complete the source handoff without claiming a finished video; other styles need actual playable MP4.
+          PROMPT_EOF
+          cat > $HOME/w/run_agent.sh <<'AGENT_SH'
+          #!/bin/bash
+          trap '' TERM HUP
+          export OPENCODE_CONFIG_CONTENT='{"permission":{"external_directory":"allow","bash":"allow","edit":"allow","webfetch":"deny"}}'
+          MODEL=opencode/deepseek-v4.1-flash-free
+          START=$(date +%s)
+          # Stall watchdog: kill an attempt that shows no activity (opencode.log growth or file changes under w/) for STALL seconds, so a silent hang costs minutes, not the whole budget.
+          STALL=480
+          activity() { echo "$(stat -c %s $HOME/w/out/opencode.log 2>/dev/null) $(find $HOME/w -type f -not -name agent-loop.log -printf '%T@\n' 2>/dev/null | sort -n | tail -1)"; }
+          run_oc() {
+            local LIMIT=$1; shift
+            local AT=$(date +%s) LAST NOW CUR
+            "$@" 2>&1 | tee -a $HOME/w/out/opencode.log &
+            local PIPE=$!
+            LAST=$(activity); local LASTCHG=$(date +%s)
+            while kill -0 $PIPE 2>/dev/null; do
+              sleep 20; NOW=$(date +%s); CUR=$(activity)
+              if [ "$CUR" != "$LAST" ]; then LAST=$CUR; LASTCHG=$NOW; fi
+              if [ $((NOW-LASTCHG)) -ge $STALL ]; then echo "STALL: no activity for ${STALL}s, restarting agent"; echo stall >> $HOME/w/stalls.log; pkill -9 -f "opencode run" || true; echo 1 > $HOME/w/last_stalled; echo "backing off 60s before a fresh session"; sleep 60; break; fi
+              if [ $((NOW-AT)) -ge $LIMIT ]; then echo "attempt time limit"; pkill -9 -f "opencode run" || true; break; fi
+            done
+            wait $PIPE 2>/dev/null || true
+          }
+          for i in 1 2 3 4 5 6 7 8; do
+            if [ "$(cat $HOME/w/style.txt)" = C3 ] && [ -s $HOME/w/out/c3-ready.flag ]; then echo "C3 source handoff ready"; break; fi
+            if [ -s $HOME/w/out/stickman.mp4 ] && [ "$(ffprobe -v error -show_entries format=duration -of csv=p=0 $HOME/w/out/stickman.mp4 | cut -d. -f1)" -ge 20 ] 2>/dev/null; then echo "video present after attempt $((i-1))"; break; fi
+            [ "$(cat $HOME/w/stalls.log 2>/dev/null | wc -l)" -ge $([ "$(cat $HOME/w/style.txt)" = C3 ] && echo 6 || echo 4) ] && { echo "too many stalls: giving up fast instead of burning the budget"; break; }
+            BUDGET=6600; [ "$(cat $HOME/w/style.txt)" = C3 ] && BUDGET=4500
+            LEFT=$(( BUDGET - ($(date +%s) - START) ))
+            [ $LEFT -lt 300 ] && { echo "time budget used up"; break; }
+            if [ $i -eq 1 ]; then
+              run_oc $LEFT opencode run -m $MODEL "$(cat $HOME/w/PROMPT.md)"
+            elif [ "$(cat $HOME/w/style.txt)" = C3 ]; then
+              rm -f $HOME/w/last_stalled
+              run_oc $LEFT opencode run -m $MODEL "Continue C3 source preparation from saved files. Read /home/runner/w/PROMPT.md. Keep existing narration and work; fix only missing source/audio/timing/metadata. Do NOT render full MP4 or read images. Run tsc, write c3-ready.flag last, stop."
+            elif [ -f $HOME/w/last_stalled ]; then
+              # A stalled session is not resumed: replaying its long history hung every time (runs 44903138192 and 45002095124 stalled 3 times in a row). Start a fresh, small session that continues from the files on disk.
+              rm -f $HOME/w/last_stalled
+              run_oc $LEFT opencode run -m $MODEL "A previous session of this job hung before finishing. Start fresh from the files on disk, do not redo work that already exists. Read /home/runner/w/PROMPT.md for the assignment and the hard constraints (it is the full task, but skip anything already done). Then inspect /home/runner/w/project, /home/runner/w/audio, /home/runner/w/tmp and /home/runner/w/out to see what is built (narration wav, script, render.mjs, frames, scenes). Do not re-read the whole Skill and its references: open only the one or two reference files you need to finish. Do not open or view image or PNG files; verify frames only with ffmpeg and ffprobe numeric checks. Keep every command short and print little output. Finish: render the final MP4 at exactly 1080x1920 with the existing narration, copy it to /home/runner/w/out/stickman.mp4, and write metadata.json and NOTES.md as PROMPT.md describes. Keep the visual variety contract in PROMPT.md. Use /home/runner/w/tmp for scratch files, not /tmp."
+            else
+              run_oc $LEFT opencode run -c -m $MODEL "You stopped before finishing. The final playable MP4 does not exist yet at /home/runner/w/out/stickman.mp4. Do not stop and do not summarize: keep calling tools until the video is rendered at 1080x1920, copied to /home/runner/w/out/stickman.mp4, and metadata.json and NOTES.md are written. Use /home/runner/w/tmp for scratch files, not /tmp. Re-read /home/runner/w/PROMPT.md if you need the full assignment."
+            fi
+          done
+          echo AGENT_DONE
+          AGENT_SH
+          chmod +x $HOME/w/run_agent.sh
+          setsid nohup $HOME/w/run_agent.sh > $HOME/w/out/agent-loop.log 2>&1 < /dev/null &
+          AGENT_PID=$!
+          while kill -0 $AGENT_PID 2>/dev/null; do sleep 20; done
+          tail -n 40 $HOME/w/out/agent-loop.log || true
+          ls -la $HOME/w/out
+      - name: Render saved C3 source with bounded deterministic export
+        working-directory: /home/runner/w/project
+        run: |
+          if [ "$(cat /home/runner/w/style.txt)" = C3 ]; then
+            test -s /home/runner/w/out/c3-ready.flag
+            npx tsc --noEmit
+            # Retain expensive creative work BEFORE export, including failed/timeout renders.
+            tar --exclude=node_modules --exclude=.git --exclude=out -czf /home/runner/w/out/c3-project.tar.gz .
+            timeout -k 30 7200 npx remotion render src/index.ts Short /home/runner/w/out/stickman.mp4 --gl=swangle --concurrency=4 --codec=h264 --crf=18 --log=info --timeout=120000
+          fi
+      - name: Validate video + metadata (one corrective retry)
+        working-directory: /home/runner/w
+        run: |
+          W=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 out/stickman.mp4 2>/dev/null || true)
+          if [ -f out/stickman.mp4 ] && [ "$W" != "1080x1920" ]; then
+            echo "video is $W, not 1080x1920: scaling to 1080x1920 as a safety net"
+            ffmpeg -y -v error -i out/stickman.mp4 -vf 'scale=1080:1920:flags=lanczos,setsar=1' -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a copy out/stickman_1080.mp4 && mv out/stickman_1080.mp4 out/stickman.mp4
+            echo "NOTE: safety-net upscale applied from $W" >> out/NOTES.md
+          fi
+          python3 - <<'NORM_PY'
+          import json, re
+          # The skill's own metadata.json uses "tags"; the upload script reads "hashtags". Map it so a valid render is never lost to a key name.
+          try:
+              m = json.load(open('out/metadata.json', encoding='utf-8'))
+              if not (isinstance(m.get('hashtags'), list) and m['hashtags']):
+                  src = m.get('tags')
+                  if isinstance(src, str):
+                      src = [t for t in re.split(r'[,\s]+', src) if t]
+                  if isinstance(src, list) and src:
+                      m['hashtags'] = [re.sub(r'[^A-Za-z0-9_]', '', str(t)) for t in src if re.sub(r'[^A-Za-z0-9_]', '', str(t))][:6]
+                      json.dump(m, open('out/metadata.json', 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+                      print('normalized: hashtags set from tags:', m['hashtags'])
+          except Exception as e:
+              print('metadata normalize skipped:', e)
+          NORM_PY
+          python3 - <<'NORM2_PY'
+          import json, re
+          # Deterministic cleanup of the metadata the agent wrote: hashtags max 5 with shorts first, no hashtags inside the description, title fallback.
+          try:
+              p = '/home/runner/w/out/metadata.json'
+              m = json.load(open(p, encoding='utf-8'))
+              tags = []
+              for t in (m.get('hashtags') or m.get('tags') or []):
+                  t = re.sub(r'[^A-Za-z0-9_]', '', str(t)).lower()
+                  if t and t not in tags:
+                      tags.append(t)
+              tags = [t for t in tags if t != 'shorts']
+              m['hashtags'] = ['shorts'] + tags[:4]
+              d = str(m.get('description') or '')
+              d = re.sub(r'[ \t]*#\w+', '', d)
+              d = re.sub(r'[ \t]+\n', '\n', d).strip()
+              m['description'] = d
+              ti = str(m.get('title') or m.get('recommended_title') or (m.get('titles') or {}).get('option_a_curiosity') or '').strip()
+              m['title'] = ti[:100]
+              m.pop('pinned_comment', None)
+              json.dump(m, open(p, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+              print('metadata normalized: title=%r hashtags=%s' % (m['title'], m['hashtags']))
+          except Exception as e:
+              print('metadata normalize2 skipped:', e)
+          NORM2_PY
+          check() {
+          python3 - <<'VALID_PY'
+          import json, re, subprocess, sys
+          try:
+              d = float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','out/stickman.mp4']).strip())
+              assert 35 <= d <= 58, 'duration %.1fs out of range 35-58' % d
+              streams = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,duration','-of','json','out/stickman.mp4']))['streams']
+              astreams = [s for s in streams if s.get('codec_type') == 'audio']
+              assert astreams, 'no audio stream'
+              adur = float(astreams[0].get('duration') or d)
+              assert adur >= 30.0, 'audio stream too short: %.1fs' % adur
+              vout = subprocess.check_output(['ffmpeg','-i','out/stickman.mp4','-af','volumedetect','-f','null','-'], stderr=subprocess.STDOUT).decode()
+              mv = re.search(r'max_volume:\s*(-?[\d.]+) dB', vout)
+              assert mv and float(mv.group(1)) > -50.0, 'audio stream is silent (max_volume %s)' % (mv.group(1) if mv else 'unknown')
+              m = json.load(open('out/metadata.json', encoding='utf-8'))
+              assert m.get('title') and len(m['title']) <= 100, 'bad title'
+              assert m.get('description'), 'missing description'
+              assert isinstance(m.get('hashtags'), list) and m['hashtags'], 'missing hashtags'
+              print('validation OK: %.1fs | %s' % (d, m['title']))
+          except Exception as e:
+              print('VALIDATION FAILED:', e)
+              sys.exit(1)
+          VALID_PY
+          }
+          if ! check; then
+            if [ -f out/stickman.mp4 ]; then
+              echo "video exists; retrying metadata only"
+              ( OPENCODE_CONFIG_CONTENT='{"permission":{"external_directory":"allow","bash":"allow","edit":"allow","webfetch":"deny"}}' opencode run -m opencode/deepseek-v4.1-flash-free "Write /home/runner/w/out/metadata.json for the already-rendered stickman Short about $(cat $HOME/w/topic.txt). Strictly valid JSON: follow $GITHUB_WORKSPACE/skills/youtube-shorts-metadata-generator/SKILL.md and write keys: title (the recommended pick, under 55 chars), titles (option_a_curiosity, option_b_contrarian, option_c_search_hybrid), detected_concept, primary_niche, description (skill formula, about 120-180 words, no hashtags inside, no sources list), hashtags (4-5 tags without #, must include shorts). Read /home/runner/w/out/NOTES.md for what the video contains." >> $HOME/w/out/opencode.log 2>&1 & )
+              for _ in $(seq 1 18); do [ -s out/metadata.json ] && break; sleep 5; done
+              sleep 3; pkill -9 -f "opencode run" || true
+            fi
+          python3 - <<'FALLBACK_PY'
+          import json, os, re
+          # Deterministic metadata fallback: a valid video is never lost because the agent skipped metadata.json.
+          p = '/home/runner/w/out/metadata.json'
+          ok = False
+          try:
+              m = json.load(open(p, encoding='utf-8'))
+              ok = bool(m.get('title') and m.get('description'))
+          except Exception:
+              pass
+          if not ok:
+              topic = open('/home/runner/w/topic.txt', encoding='utf-8').read().strip()
+              base = re.sub(r'\s*\(.*?\)', '', topic).strip().rstrip('?.')
+              title = base if base.lower().startswith(('why', 'how', 'what', 'can', 'is', 'does', 'do', 'the')) else 'The ' + base
+              title = title[:53].rstrip().rstrip('?') + '?'
+              narr = ''
+              for f in ('/home/runner/w/project/script.txt', '/home/runner/w/tmp/script.txt', '/home/runner/w/out/script.txt'):
+                  if os.path.exists(f):
+                      narr = open(f, encoding='utf-8', errors='ignore').read().strip()
+                      break
+              if not narr and os.path.exists('/home/runner/w/out/NOTES.md'):
+                  t = open('/home/runner/w/out/NOTES.md', encoding='utf-8', errors='ignore').read()
+                  mm = re.search(r'Part A[^\n]*\n+(.*?)(\n#|\Z)', t, re.S)
+                  narr = mm.group(1).strip() if mm else ''
+              narr = re.sub(r'\s+', ' ', narr)
+              skip = ('what', 'does', 'this', 'that', 'with', 'your', 'from', 'trap', 'honestly', 'explained')
+              words = [x for x in re.findall(r'[a-z]{4,}', base.lower()) if x not in skip]
+              tags = (['shorts'] + words[:3] + ['explained'])[:5]
+              desc = ((narr + '\n\n') if narr else (base + ' explained in under a minute.\n\n')) + 'What surprised you most about this?'
+              json.dump({'title': title, 'description': desc, 'hashtags': tags, 'detected_concept': base, 'primary_niche': 'Education', 'fallback': True}, open(p, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
+              print('metadata fallback written:', title, tags)
+          FALLBACK_PY
+            check
+          fi
+      - name: Variety check (a flat video gets one corrective pass)
+        working-directory: /home/runner/w
+        run: |
+          cat > variety.py <<'VPY'
+          import json, subprocess, sys
+          W, H = 32, 56
+          def measure(path):
+              raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'fps=4,crop=iw:ih*0.78:0:0,scale=%d:%d:flags=area' % (W, H), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+              n = W * H * 3
+              fr = [raw[i:i + n] for i in range(0, len(raw) - n + 1, n)]
+              cuts = [i + 1 for i in range(len(fr) - 1) if sum(abs(a - b) for a, b in zip(fr[i], fr[i + 1])) / n > 8]
+              bounds = [0] + cuts + [len(fr)]
+              longest = max((b - a) for a, b in zip(bounds, bounds[1:])) / 4.0 if len(fr) else 0
+              return {'scenes': len(cuts) + 1, 'longest_segment_s': longest, 'duration_s': len(fr) / 4.0}
+          print(json.dumps(measure(sys.argv[1])))
+          VPY
+          STYLE=$(cat style.txt)
+          python3 variety.py out/stickman.mp4 > out/variety-1.json || echo '{"scenes":99}' > out/variety-1.json
+          echo "first pass:"; cat out/variety-1.json
+          FLAT=$(python3 -c "import json;d=json.load(open('out/variety-1.json'));print(1 if d['scenes']<6 and '$STYLE' not in ('H1','C3') else 0)")
+          if [ "$FLAT" = "1" ]; then
+            echo "flat video: one corrective pass"
+            cp out/stickman.mp4 out/stickman_first_pass.mp4
+            N=$(python3 -c "import json;print(json.load(open('out/variety-1.json'))['scenes'])")
+            ( timeout -k 30 1800 env OPENCODE_CONFIG_CONTENT='{"permission":{"external_directory":"allow","bash":"allow","edit":"allow","webfetch":"deny"}}' opencode run -c -m opencode/deepseek-v4.1-flash-free "The rendered video /home/runner/w/out/stickman.mp4 is visually flat: it shows only about $N distinct backdrops and holds one set for most of the film. Do NOT change the narration or its timing. Re-render only the visuals so the film uses at least 7 clearly different backdrops or sets (different background, palette or composition) and changes set every 4 to 6 seconds, never holding one background longer than 8 seconds. For each mechanism beat go to a new location or a cutaway view, add supporting characters or props where they help, and keep all style, caption and 1080x1920 rules. Reuse the existing narration wav and mux it, write the new MP4 to /home/runner/w/out/stickman.mp4, and add a Backdrops list to NOTES.md. Do not open or view image files; check with ffprobe only. Use /home/runner/w/tmp for scratch files." > out/variety-retry.log 2>&1 || true ) 
+            pkill -9 -f "opencode run" || true
+            D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/stickman.mp4 2>/dev/null | cut -d. -f1)
+            R=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 out/stickman.mp4 2>/dev/null)
+            python3 variety.py out/stickman.mp4 > out/variety-2.json || echo '{"scenes":0}' > out/variety-2.json
+            echo "second pass: $R ${D}s"; cat out/variety-2.json
+            KEEP=$(python3 -c "import json;a=json.load(open('out/variety-1.json'))['scenes'];b=json.load(open('out/variety-2.json'))['scenes'];print(1 if b>a and '$R'=='1080x1920' and 35<=int('${D:-0}')<=58 else 0)")
+            if [ "$KEEP" = "1" ]; then
+              echo "keeping the corrected video"; echo "NOTE: variety corrective pass applied (scenes $N -> more)" >> out/NOTES.md
+            else
+              echo "corrective pass did not improve it: restoring the first pass"; cp out/stickman_first_pass.mp4 out/stickman.mp4
+            fi
+          fi
+          python3 variety.py out/stickman.mp4 | tee out/variety-final.json
+      - name: Visual QA of the render (advisory review; basic validation gates publish)
+        working-directory: /home/runner/w
+        run: |
+          if [ ! -s out/stickman.mp4 ]; then echo "no rendered video; nothing to QA"; exit 0; fi
+          rm -f out/qa_result.json
+          cat > $HOME/w/qa_agent.sh <<'QA_SH'
+          #!/bin/bash
+          trap '' TERM HUP
+          export OPENCODE_CONFIG_CONTENT='{"permission":{"external_directory":"allow","bash":"allow","edit":"allow","webfetch":"deny"}}'
+          MODEL=opencode/hy4-flash-free
+          cd /home/runner/w
+          mkdir -p qa_frames && rm -f qa_frames/*.png
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/stickman.mp4 | cut -d. -f1)
+          for f in 0.05 0.2 0.35 0.5 0.65 0.8 0.95; do
+            T=$(python3 -c "print(round(float('$D')*$f,1))")
+            ffmpeg -y -v error -ss "$T" -i out/stickman.mp4 -frames:v 1 -vf scale=540:960 qa_frames/f$f.png
+          done
+          ls -la qa_frames
+          QA_BUDGET=420; QA_START=$SECONDS
+          for i in 1 2 3; do
+            [ -s out/qa_result.json ] && break
+            [ $((SECONDS - QA_START)) -ge $QA_BUDGET ] && { echo "QA total review budget ${QA_BUDGET}s exhausted; review marked unavailable"; break; }
+            echo "QA attempt $i"
+            opencode run -m $MODEL "Visually review the finished vertical Short /home/runner/w/out/stickman.mp4 on this topic: $(cat topic.txt). Sampled frames from across its full length are at these seven exact paths: /home/runner/w/qa_frames/f0.05.png /home/runner/w/qa_frames/f0.2.png /home/runner/w/qa_frames/f0.35.png /home/runner/w/qa_frames/f0.5.png /home/runner/w/qa_frames/f0.65.png /home/runner/w/qa_frames/f0.8.png /home/runner/w/qa_frames/f0.95.png . READ every one of those frame images, then check honestly: captions or on-screen text are present and readable, the visuals actually match the topic, no blank or black or corrupt frames, composition fills the portrait frame. Then write /home/runner/w/out/qa_result.json containing exactly this JSON shape: {'pass': true or false, 'frames_checked': <count you read>, 'notes': '<what you actually saw, including anything wrong>'}. Set pass only if you really read the frames and the video looks right. Keep your output short." > out/qa-attempt-$i.log 2>&1 &
+            OPID=$!
+            last_size=-1; stale=0
+            while kill -0 $OPID 2>/dev/null; do
+              sleep 15
+              size=$(stat -c %s out/qa-attempt-$i.log 2>/dev/null || echo 0)
+              if [ "$size" = "$last_size" ]; then stale=$((stale+15)); else stale=0; last_size=$size; fi
+              if [ $stale -ge 90 ]; then echo "QA attempt $i: no output for 90s; restarting with a fresh session"; break; fi
+              if [ $((SECONDS - QA_START)) -ge $QA_BUDGET ]; then echo "QA attempt $i: total review budget reached"; break; fi
+            done
+            kill -9 $OPID 2>/dev/null || true
+            wait $OPID 2>/dev/null || true
+            pkill -9 -f "opencode run" || true
+            python3 - <<'QCHECK'
+          import json, os
+          p = '/home/runner/w/out/qa_result.json'
+          ok = False
+          try:
+              q = json.load(open(p))
+              ok = isinstance(q.get('pass'), bool) and int(q.get('frames_checked', 0)) >= 5
+              print('QA attempt result accepted:', ok)
+          except Exception as e:
+              print('QA result unusable:', e)
+          if not ok and os.path.exists(p):
+              os.remove(p)
+          QCHECK
+          done
+          QA_SH
+          chmod +x $HOME/w/qa_agent.sh
+          $HOME/w/qa_agent.sh || true
+          python3 - <<'QGATE'
+          import json, os
+          adv = {'status': 'unavailable', 'notes': ''}
+          try:
+              q = json.load(open('/home/runner/w/out/qa_result.json'))
+              adv['status'] = 'pass' if q.get('pass') is True else 'fail'
+              adv['notes'] = str(q.get('notes', ''))[:400]
+          except Exception as e:
+              adv['notes'] = 'pixel review could not complete: %s' % e
+          print('QA advisory:', adv['status'], '|', adv['notes'])
+          try:
+              json.dump(adv, open('/home/runner/w/out/qa_advisory.json', 'w'))
+          except Exception as e:
+              print('advisory file write failed:', e)
+          try:
+              with open(os.environ.get('GITHUB_STEP_SUMMARY', '/dev/null'), 'a') as f:
+                  f.write('## Visual QA (advisory)\n\nStatus: **%s**\n\n%s\n' % (adv['status'], adv['notes'] or '(no review notes)'))
+          except Exception as e:
+              print('summary write failed:', e)
+          # Advisory by owner decision (Nov 23): AI pixel review no longer blocks publish.
+          # The truthful outcome is recorded above; file/audio/duration/metadata validation
+          # earlier in the job remains the hard gate. No review result is ever fabricated.
+          QGATE
+      - name: Upload the sample video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: washing-machine-c3-sample
+          path: |
+            /home/runner/w/out/stickman.mp4
+            /home/runner/w/out/metadata.json
+            /home/runner/w/out/NOTES.md
+          retention-days: 14
