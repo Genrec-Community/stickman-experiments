@@ -1,0 +1,47 @@
+name: Commit life-of-hitler sample for upload
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch approved sample video and stage metadata
+        run: |
+          mkdir -p samples
+          python3 - <<'PY'
+          import urllib.request, hashlib
+          u='https://drive.usercontent.google.com/download?id=10j2f3AfA9HGXP6qC2DBiasw5FAPWLsbu&export=download&confirm=t'
+          b=urllib.request.urlopen(u,timeout=300).read()
+          assert hashlib.sha256(b).hexdigest()=='23adf148d34489e7cc0b384719e5f2bd3cda9b14c804fc44bafe04db3b9b216a','video content mismatch; refusing to commit'
+          open('samples/life-of-hitler-sample.mp4','wb').write(b)
+          PY
+          cat > samples/life-of-hitler-metadata.json <<'META_EOF'
+          {
+            "title": "How a Rejected Artist Became a Dictator",
+            "titles": {
+              "option_a_curiosity": "How a Rejected Artist Became a Dictator",
+              "option_b_contrarian": "The Empire That Lasted 12 Years, Not 1000",
+              "option_c_search_hybrid": "Life of Adolf Hitler: Rise and Fall Explained"
+            },
+            "detected_concept": "Adolf Hitler's rise to power and fall, told with real archive footage",
+            "primary_niche": "History",
+            "description": "In April 1945 the man who promised a thousand-year empire hid in a bunker while his world collapsed. How did a rejected art student rise so high and fall so hard?\n\nThis video traces Adolf Hitler's life from a small Austrian town to the chancellery of Germany, and from there to the ruin of Europe. It covers his failed 1923 coup, the prison book that laid out his plans, the Depression that carried him to power, and the war and Holocaust that followed, all told with real footage from the era. The point is simple: anger, propaganda and looking away can let the worst people win.\n\nWhat do you think was the moment it could still have been stopped?\n\nMusic: Deliberate Thought by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0",
+            "hashtags": [
+              "shorts",
+              "history",
+              "hitler",
+              "ww2",
+              "documentary"
+            ]
+          }
+          META_EOF
+          python3 -c "import json;json.load(open('samples/life-of-hitler-metadata.json'))"
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add samples/life-of-hitler-sample.mp4 samples/life-of-hitler-metadata.json
+          git commit -m "Add life-of-hitler sample for upload"
+          git push
