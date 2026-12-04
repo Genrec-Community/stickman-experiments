@@ -1,0 +1,29 @@
+name: commit-coke-master
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch parts and reassemble master
+        run: |
+          mkdir -p samples
+          python3 - <<'PY'
+          import urllib.request
+          ids = ['1DkgAK-qbrfOCw0D1lGnA_xhOQeaS26rS','1XPkiTDwDTunt6Lsf04xieTRBVYTyY7uo','1lS74pd-OPlGlcfAgfZwtP6aOl_g9HZIY','1w2dS2D7QZGYJCEPQT1knEGZhQ8hpfAbh']
+          with open('samples/coke_master_1080.mp4','wb') as out:
+              for i in ids:
+                  u = 'https://drive.usercontent.google.com/download?id=' + i + '&export=download&confirm=t'
+                  out.write(urllib.request.urlopen(u, timeout=600).read())
+          PY
+          echo "887b368289e1f773beeab6e350ead95fe1aa4a36bbc61fe284ab42b49427a13a  samples/coke_master_1080.mp4" | sha256sum -c -
+      - name: Commit master
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add samples/coke_master_1080.mp4
+          git commit -m "Add Coca-Cola 1080 master"
+          git push
