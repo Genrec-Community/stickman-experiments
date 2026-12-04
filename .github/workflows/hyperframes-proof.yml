@@ -2,12 +2,13 @@ name: hyperframes-proof
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   proof:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -54,3 +55,11 @@ jobs:
         with:
           name: hyperframes-proof
           path: proof/proof.mp4
+      - name: Commit proof mp4 to samples
+        run: |
+          mkdir -p samples
+          cp proof/proof.mp4 samples/hyperframes-proof.mp4
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add samples/hyperframes-proof.mp4
+          git commit -m "Add hyperframes proof render"
+          git push
