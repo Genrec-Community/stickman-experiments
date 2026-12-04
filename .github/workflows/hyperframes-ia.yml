@@ -45,8 +45,8 @@ jobs:
           path: render/ia_ep1_*.mp4
       - name: Commit renders to samples
         run: |
-          cp render/ia_ep1_1080.mp4 render/ia_ep1_720.mp4 samples/
+          cp render/ia_ep1_720.mp4 samples/
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-          git add samples/ia_ep1_1080.mp4 samples/ia_ep1_720.mp4
-          git commit -m "Add ia-yt-video ep1 renders"
+          git add samples/ia_ep1_720.mp4
+          git commit -m "Add ia-yt-video ep1 720 render"
           git push
