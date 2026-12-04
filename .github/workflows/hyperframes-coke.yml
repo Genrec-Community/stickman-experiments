@@ -1,0 +1,50 @@
+name: hyperframes-coke
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+      - name: Fetch composition and stage master
+        run: |
+          mkdir -p render
+          python3 - <<'PY'
+          import urllib.request
+          u = 'https://drive.usercontent.google.com/download?id=1_YLQ-W-mpEEZFvpMYm9WLZ-Zyi41_ZNb&export=download&confirm=t'
+          open('render/index.html','wb').write(urllib.request.urlopen(u, timeout=300).read())
+          PY
+          cp samples/coke_master_1080.mp4 render/master.mp4
+          ls -la render/
+      - name: Render with Hyperframes
+        run: |
+          cd render
+          npx --yes hyperframes@latest browser ensure
+          npx --yes hyperframes@latest render --output coke_v2_raw.mp4 --crf 20
+      - name: Restore audio and encode deliverables
+        run: |
+          ffmpeg -y -i render/coke_v2_raw.mp4 -i samples/coke_master_1080.mp4 -map 0:v:0 -map 1:a:0 -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p -profile:v main -c:a aac -b:a 128k -ac 2 -ar 48000 -movflags +faststart -shortest render/coke_v2_1080.mp4
+          ffmpeg -y -i render/coke_v2_1080.mp4 -vf "scale=720:1280:flags=lanczos,format=yuv420p" -c:v libx264 -preset veryfast -b:v 540k -maxrate 650k -bufsize 1300k -profile:v main -c:a aac -b:a 96k -ac 2 -ar 48000 -movflags +faststart render/coke_v2_720.mp4
+          ffprobe -v error -show_entries stream=codec_name,profile,pix_fmt,width,height,avg_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 render/coke_v2_1080.mp4
+          ffprobe -v error -show_entries format=size -of csv=p=0 render/coke_v2_720.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hyperframes-coke-v2
+          path: render/coke_v2_*.mp4
+      - name: Commit v2 renders to samples
+        run: |
+          cp render/coke_v2_1080.mp4 render/coke_v2_720.mp4 samples/
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add samples/coke_v2_1080.mp4 samples/coke_v2_720.mp4
+          git commit -m "Add Coca-Cola v2 hyperframes renders"
+          git push
