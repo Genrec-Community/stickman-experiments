@@ -1,0 +1,52 @@
+name: hyperframes-ia
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Fetch composition and reassemble base master
+        run: |
+          mkdir -p render
+          python3 - <<'PY'
+          import urllib.request
+          comp = 'https://drive.usercontent.google.com/download?id=1tqXmWf_fP-PZL9TxDnj5jsPb9lV887wv&export=download&confirm=t'
+          open('render/index.html','wb').write(urllib.request.urlopen(comp, timeout=300).read())
+          ids = ['1CmKvmwqI_JoDPBE1Blu86IklfoZwxXHd','1-GmpVTGAG7QnPwndqWuxBd6ASHrxcZut','1CBpDHvFiw0tw7nVVSXgvJycegsxA0TL7','14Xrl2uJxTg1A6sdr_Hin8En_WZboZIza','10AVaRYjlyZYbng1_41rJulscZ_HJDgCT','1FN988rWBI1QxMRgk97pBOVkJ9CQ-cB_e','1j2zSkUAbdLyVdLl4jy0nwE3kI3bat27g']
+          with open('render/master.mp4','wb') as out:
+              for i in ids:
+                  u = 'https://drive.usercontent.google.com/download?id=' + i + '&export=download&confirm=t'
+                  out.write(urllib.request.urlopen(u, timeout=600).read())
+          PY
+          echo "3723677b4620aa1b68c98400aa1935e5b126801050af46dfb58f7041776d9bd4  render/master.mp4" | sha256sum -c -
+      - name: Render with Hyperframes
+        run: |
+          cd render
+          npx --yes hyperframes@latest browser ensure
+          npx --yes hyperframes@latest render --output ia_ep1_raw.mp4 --crf 20
+      - name: Restore audio and encode deliverables
+        run: |
+          ffmpeg -y -i render/ia_ep1_raw.mp4 -i render/master.mp4 -map 0:v:0 -map 1:a:0 -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p -profile:v main -c:a aac -b:a 128k -ac 2 -ar 48000 -movflags +faststart -shortest render/ia_ep1_1080.mp4
+          ffmpeg -y -i render/ia_ep1_1080.mp4 -vf "scale=720:1280:flags=lanczos,format=yuv420p" -c:v libx264 -preset veryfast -b:v 380k -maxrate 470k -bufsize 940k -profile:v main -c:a aac -b:a 96k -ac 2 -ar 48000 -movflags +faststart render/ia_ep1_720.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 render/ia_ep1_720.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hyperframes-ia-ep1
+          path: render/ia_ep1_*.mp4
+      - name: Commit renders to samples
+        run: |
+          cp render/ia_ep1_1080.mp4 render/ia_ep1_720.mp4 samples/
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add samples/ia_ep1_1080.mp4 samples/ia_ep1_720.mp4
+          git commit -m "Add ia-yt-video ep1 renders"
+          git push
