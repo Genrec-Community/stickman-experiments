@@ -1,0 +1,1997 @@
+{
+ "nakkash": 1,
+ "size": "1080p",
+ "fps": 30,
+ "dur": "67.06s",
+ "bg": "#07070A",
+ "layers": [
+  {
+   "id": "bg",
+   "rect": "1920x1080",
+   "fill": "#07070A",
+   "span": "0s-66.66s"
+  },
+  {
+   "id": "amb",
+   "at": "960 560",
+   "span": "0.00s-66.66s",
+   "check": {
+    "offscreen": "intended"
+   },
+   "shapes": [
+    {
+     "group": [
+      {
+       "ellipse": [
+        2400,
+        2400
+       ]
+      },
+      {
+       "gradient-fill": [
+        {
+         "stop": "#1D2B47"
+        },
+        {
+         "stop": "#1D2B47",
+         "opacity": 0,
+         "offset": 1
+        }
+       ],
+       "type": "radial",
+       "start": [
+        0,
+        0
+       ],
+       "end": [
+        1200.0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amb2",
+   "at": "1480 900",
+   "span": "0.00s-66.66s",
+   "check": {
+    "offscreen": "intended"
+   },
+   "shapes": [
+    {
+     "group": [
+      {
+       "ellipse": [
+        1500,
+        1500
+       ]
+      },
+      {
+       "gradient-fill": [
+        {
+         "stop": "#2A2114"
+        },
+        {
+         "stop": "#2A2114",
+         "opacity": 0,
+         "offset": 1
+        }
+       ],
+       "type": "radial",
+       "start": [
+        0,
+        0
+       ],
+       "end": [
+        750.0,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vig",
+   "span": "0s-66.66s",
+   "at": "center center",
+   "shapes": [
+    {
+     "rect": [
+      1920,
+      1080
+     ]
+    },
+    {
+     "gradient-fill": [
+      {
+       "stop": "#000000",
+       "opacity": 0.0
+      },
+      {
+       "stop": "#000000",
+       "opacity": 0.0,
+       "offset": 0.55
+      },
+      {
+       "stop": "#000000",
+       "opacity": 0.75,
+       "offset": 1
+      }
+     ],
+     "type": "radial",
+     "start": [
+      960,
+      500
+     ],
+     "end": [
+      1250,
+      500
+     ]
+    }
+   ]
+  },
+  {
+   "id": "k-kicker",
+   "text": "A LIFE, IN LAST TIMES",
+   "font": "Inter Variable 26 600",
+   "fill": "#7C8494",
+   "at": "center 286",
+   "span": "0.70s-4.83s",
+   "style": {
+    "align": "center",
+    "caps": "all",
+    "tracking": 620
+   },
+   "in": "fade 18f out-cubic"
+  },
+  {
+   "id": "k-line",
+   "at": "960 566",
+   "shapes": [
+    {
+     "rect": [
+      1180,
+      2
+     ]
+    },
+    {
+     "fill": "#41474F"
+    }
+   ],
+   "span": "0.90s-5.83s",
+   "anim": {
+    "scale-x": "0 -> 1 @0.90s-1.90s out-cubic"
+   }
+  },
+  {
+   "id": "k-dot",
+   "shapes": [
+    {
+     "ellipse": [
+      26,
+      26
+     ]
+    },
+    {
+     "fill": "#F0B25C"
+    }
+   ],
+   "at": "960 553",
+   "span": "0.90s-6.03s",
+   "anim": {
+    "y": "rest-110 -> rest @0.95s-2.05s out-cubic",
+    "opacity": {
+     "keys": [
+      [
+       0.9,
+       1
+      ],
+      [
+       4.0,
+       1
+      ],
+      [
+       4.9,
+       0.25
+      ]
+     ],
+     "repeat": "hold"
+    }
+   },
+   "fx": [
+    {
+     "glow": 26,
+     "intensity": 0.9
+    }
+   ]
+  },
+  {
+   "id": "k-big",
+   "text": "put down\nfor the last time",
+   "font": "Inter Variable 74 600",
+   "fill": "#F5F1EA",
+   "at": "center 760",
+   "span": "3.10s-5.03s",
+   "style": {
+    "align": "center",
+    "caps": "normal",
+    "tracking": -15
+   },
+   "in": "fade-up 26px 14f out-expo"
+  },
+  {
+   "id": "u-d1",
+   "shapes": [
+    {
+     "ellipse": [
+      18,
+      18
+     ]
+    },
+    {
+     "fill": "#6E7787"
+    }
+   ],
+   "at": "700 520",
+   "span": "5.33s-7.78s",
+   "anim": {
+    "opacity": "1 -> 0 @5.63s-6.23s in-out-sine"
+   }
+  },
+  {
+   "id": "u-d2",
+   "shapes": [
+    {
+     "ellipse": [
+      18,
+      18
+     ]
+    },
+    {
+     "fill": "#6E7787"
+    }
+   ],
+   "at": "1220 520",
+   "span": "5.33s-7.78s",
+   "anim": {
+    "opacity": "1 -> 0 @6.33s-7.03s in-out-sine"
+   }
+  },
+  {
+   "id": "u-t",
+   "text": "nobody noticed",
+   "font": "Inter Variable 46 500",
+   "fill": "#9AA3B2",
+   "at": "center 640",
+   "span": "5.53s-7.78s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade 12f out-cubic"
+  },
+  {
+   "id": "r-1",
+   "text": "the important things",
+   "font": "Inter Variable 84 700",
+   "fill": "#F5F1EA",
+   "at": "center 470",
+   "span": "8.23s-11.88s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up word 30px 14f out-expo stagger 2f"
+  },
+  {
+   "id": "r-2",
+   "text": "leave quietly",
+   "font": "Inter Variable 84 700",
+   "fill": "#F0B25C",
+   "at": "center 590",
+   "span": "9.78s-11.98s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up word 30px 14f out-expo stagger 2f"
+  },
+  {
+   "id": "n-1",
+   "text": "2,500,000,000",
+   "font": "Inter Variable 148 700",
+   "fill": "#F5F1EA",
+   "at": "center 500",
+   "span": "12.43s-14.55s",
+   "style": {
+    "align": "center"
+   },
+   "anim": {
+    "text": [
+     [
+      12.43,
+      "0"
+     ],
+     [
+      12.49,
+      "288,160,000"
+     ],
+     [
+      12.55,
+      "553,280,000"
+     ],
+     [
+      12.61,
+      "796,320,000"
+     ],
+     [
+      12.67,
+      "1,018,240,000"
+     ],
+     [
+      12.73,
+      "1,220,000,000"
+     ],
+     [
+      12.79,
+      "1,402,560,000"
+     ],
+     [
+      12.85,
+      "1,566,880,000"
+     ],
+     [
+      12.91,
+      "1,713,920,000"
+     ],
+     [
+      12.97,
+      "1,844,640,000"
+     ],
+     [
+      13.03,
+      "1,960,000,000"
+     ],
+     [
+      13.09,
+      "2,060,960,000"
+     ],
+     [
+      13.15,
+      "2,148,480,000"
+     ],
+     [
+      13.21,
+      "2,223,520,000"
+     ],
+     [
+      13.27,
+      "2,287,040,000"
+     ],
+     [
+      13.33,
+      "2,340,000,000"
+     ],
+     [
+      13.39,
+      "2,383,360,000"
+     ],
+     [
+      13.45,
+      "2,418,080,000"
+     ],
+     [
+      13.51,
+      "2,445,120,000"
+     ],
+     [
+      13.57,
+      "2,465,440,000"
+     ],
+     [
+      13.63,
+      "2,480,000,000"
+     ],
+     [
+      13.69,
+      "2,489,760,000"
+     ],
+     [
+      13.75,
+      "2,495,680,000"
+     ],
+     [
+      13.81,
+      "2,498,720,000"
+     ],
+     [
+      13.87,
+      "2,499,840,000"
+     ],
+     [
+      13.93,
+      "2,500,000,000"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "n-1l",
+   "text": "heartbeats",
+   "font": "Inter Variable 34 600",
+   "fill": "#F0B25C",
+   "at": "center 620",
+   "span": "12.38s-14.48s",
+   "style": {
+    "align": "center",
+    "caps": "all",
+    "tracking": 380
+   },
+   "in": "fade 14f out-cubic"
+  },
+  {
+   "id": "n-2",
+   "text": "600,000,000",
+   "font": "Inter Variable 148 700",
+   "fill": "#F5F1EA",
+   "at": "center 500",
+   "span": "14.53s-16.55s",
+   "style": {
+    "align": "center"
+   },
+   "anim": {
+    "text": [
+     [
+      14.53,
+      "0"
+     ],
+     [
+      14.58,
+      "69,158,400"
+     ],
+     [
+      14.64,
+      "132,787,200"
+     ],
+     [
+      14.69,
+      "191,116,800"
+     ],
+     [
+      14.75,
+      "244,377,600"
+     ],
+     [
+      14.81,
+      "292,800,000"
+     ],
+     [
+      14.86,
+      "336,614,400"
+     ],
+     [
+      14.92,
+      "376,051,200"
+     ],
+     [
+      14.97,
+      "411,340,800"
+     ],
+     [
+      15.03,
+      "442,713,600"
+     ],
+     [
+      15.09,
+      "470,400,000"
+     ],
+     [
+      15.14,
+      "494,630,400"
+     ],
+     [
+      15.2,
+      "515,635,200"
+     ],
+     [
+      15.25,
+      "533,644,800"
+     ],
+     [
+      15.31,
+      "548,889,600"
+     ],
+     [
+      15.37,
+      "561,600,000"
+     ],
+     [
+      15.42,
+      "572,006,400"
+     ],
+     [
+      15.48,
+      "580,339,200"
+     ],
+     [
+      15.53,
+      "586,828,800"
+     ],
+     [
+      15.59,
+      "591,705,600"
+     ],
+     [
+      15.65,
+      "595,200,000"
+     ],
+     [
+      15.7,
+      "597,542,400"
+     ],
+     [
+      15.76,
+      "598,963,200"
+     ],
+     [
+      15.81,
+      "599,692,800"
+     ],
+     [
+      15.87,
+      "599,961,600"
+     ],
+     [
+      15.93,
+      "600,000,000"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "n-2l",
+   "text": "breaths",
+   "font": "Inter Variable 34 600",
+   "fill": "#F0B25C",
+   "at": "center 620",
+   "span": "14.48s-16.58s",
+   "style": {
+    "align": "center",
+    "caps": "all",
+    "tracking": 380
+   },
+   "in": "fade 14f out-cubic"
+  },
+  {
+   "id": "n-3",
+   "text": "4,000",
+   "font": "Inter Variable 148 700",
+   "fill": "#F5F1EA",
+   "at": "center 500",
+   "span": "16.63s-18.50s",
+   "style": {
+    "align": "center"
+   },
+   "anim": {
+    "text": [
+     [
+      16.63,
+      "0"
+     ],
+     [
+      16.68,
+      "461"
+     ],
+     [
+      16.73,
+      "885"
+     ],
+     [
+      16.78,
+      "1,274"
+     ],
+     [
+      16.83,
+      "1,629"
+     ],
+     [
+      16.88,
+      "1,952"
+     ],
+     [
+      16.93,
+      "2,244"
+     ],
+     [
+      16.98,
+      "2,507"
+     ],
+     [
+      17.03,
+      "2,742"
+     ],
+     [
+      17.08,
+      "2,951"
+     ],
+     [
+      17.13,
+      "3,136"
+     ],
+     [
+      17.18,
+      "3,298"
+     ],
+     [
+      17.23,
+      "3,438"
+     ],
+     [
+      17.28,
+      "3,558"
+     ],
+     [
+      17.33,
+      "3,659"
+     ],
+     [
+      17.38,
+      "3,744"
+     ],
+     [
+      17.43,
+      "3,813"
+     ],
+     [
+      17.48,
+      "3,869"
+     ],
+     [
+      17.53,
+      "3,912"
+     ],
+     [
+      17.58,
+      "3,945"
+     ],
+     [
+      17.63,
+      "3,968"
+     ],
+     [
+      17.68,
+      "3,984"
+     ],
+     [
+      17.73,
+      "3,993"
+     ],
+     [
+      17.78,
+      "3,998"
+     ],
+     [
+      17.83,
+      "4,000"
+     ],
+     [
+      17.88,
+      "4,000"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "n-3l",
+   "text": "weeks",
+   "font": "Inter Variable 34 600",
+   "fill": "#F0B25C",
+   "at": "center 620",
+   "span": "16.58s-18.58s",
+   "style": {
+    "align": "center",
+    "caps": "all",
+    "tracking": 380
+   },
+   "in": "fade 14f out-cubic"
+  },
+  {
+   "id": "n-budget",
+   "text": "that is the entire budget",
+   "font": "Inter Variable 40 500",
+   "fill": "#9AA3B2",
+   "at": "center 760",
+   "span": "18.18s-19.93s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade 14f out-cubic"
+  },
+  {
+   "id": "f-t",
+   "text": "firsts",
+   "font": "Inter Variable 92 700",
+   "fill": "#F5F1EA",
+   "at": "center 470",
+   "span": "20.08s-23.28s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 24px 12f out-expo"
+  },
+  {
+   "id": "f-row",
+   "at": "center 640",
+   "span": "20.13s-23.28s",
+   "shapes": [
+    {
+     "group": [
+      {
+       "rect": [
+        40,
+        40
+       ],
+       "round": 4
+      },
+      {
+       "fill": "#7FA9FF"
+      }
+     ],
+     "position": [
+      -330,
+      0
+     ]
+    },
+    {
+     "repeater": 12,
+     "position": [
+      60,
+      0
+     ],
+     "stagger": 1.5
+    }
+   ]
+  },
+  {
+   "id": "l-t",
+   "text": "lasts",
+   "font": "Inter Variable 92 700",
+   "fill": "#F0B25C",
+   "at": "center 470",
+   "span": "23.63s-26.83s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 24px 12f out-expo"
+  },
+  {
+   "id": "l-row",
+   "at": "center 640",
+   "span": "23.68s-26.83s",
+   "shapes": [
+    {
+     "group": [
+      {
+       "rect": [
+        40,
+        40
+       ],
+       "round": 4
+      },
+      {
+       "fill": "#6B5A3E"
+      }
+     ],
+     "position": [
+      -330,
+      0
+     ]
+    },
+    {
+     "repeater": 12,
+     "position": [
+      60,
+      0
+     ],
+     "stagger": 1.5
+    }
+   ],
+   "anim": {
+    "opacity": {
+     "keys": [
+      [
+       23.68,
+       1
+      ],
+      [
+       24.68,
+       1
+      ],
+      [
+       26.28,
+       0.15
+      ]
+     ],
+     "repeat": "hold"
+    }
+   }
+  },
+  {
+   "id": "c-t",
+   "text": "the last time\nyou were carried",
+   "font": "Inter Variable 64 600",
+   "fill": "#F5F1EA",
+   "at": "center 400",
+   "span": "27.18s-29.30s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 20px 12f out-expo"
+  },
+  {
+   "id": "c-bar1",
+   "at": "960 620",
+   "shapes": [
+    {
+     "rect": [
+      420,
+      10
+     ]
+    },
+    {
+     "fill": "#4A5160"
+    }
+   ],
+   "span": "27.23s-29.30s",
+   "anim": {
+    "y": "rest+120 -> rest @27.23s-27.73s out-cubic"
+   }
+  },
+  {
+   "id": "c-bar2",
+   "at": "960 720",
+   "shapes": [
+    {
+     "rect": [
+      420,
+      10
+     ]
+    },
+    {
+     "fill": "#4A5160"
+    }
+   ],
+   "span": "27.23s-29.30s",
+   "anim": {
+    "y": "rest-120 -> rest @27.23s-27.73s out-cubic"
+   }
+  },
+  {
+   "id": "c-dot",
+   "shapes": [
+    {
+     "ellipse": [
+      34,
+      34
+     ]
+    },
+    {
+     "fill": "#F0B25C"
+    }
+   ],
+   "at": "960 670",
+   "span": "27.23s-29.30s",
+   "anim": {
+    "opacity": "1 -> 0 @28.33s-28.93s in-out-sine"
+   },
+   "fx": [
+    {
+     "glow": 30,
+     "intensity": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s-t",
+   "text": "someone tied\nyour shoes",
+   "font": "Inter Variable 64 600",
+   "fill": "#F5F1EA",
+   "at": "center 420",
+   "span": "29.55s-32.70s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 20px 12f out-expo"
+  },
+  {
+   "id": "s-knot",
+   "at": "center 700",
+   "span": "29.60s-32.70s",
+   "shapes": [
+    {
+     "path": "M-90,0 C-60,-70 60,-70 90,0"
+    },
+    {
+     "path": "M-90,0 C-60,70 60,70 90,0"
+    },
+    {
+     "stroke": "#F0B25C",
+     "width": 7,
+     "cap": "round"
+    },
+    {
+     "trim": 0
+    }
+   ],
+   "anim": {
+    "rotate": "-6 -> 6 @29.60s-30.80s in-out-sine repeat ping-pong"
+   }
+  },
+  {
+   "id": "x-t",
+   "text": "you ran\nfor no reason",
+   "font": "Inter Variable 64 600",
+   "fill": "#F5F1EA",
+   "at": "center 420",
+   "span": "32.95s-35.65s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 20px 12f out-expo"
+  },
+  {
+   "id": "x-lines",
+   "at": "center 700",
+   "span": "33.00s-35.65s",
+   "mblur": true,
+   "check": {
+    "offscreen": "intended"
+   },
+   "shapes": [
+    {
+     "group": [
+      {
+       "rect": [
+        260,
+        5
+       ]
+      },
+      {
+       "fill": "#8FA0C0"
+      }
+     ],
+     "position": [
+      -900,
+      -60
+     ]
+    },
+    {
+     "repeater": 9,
+     "position": [
+      0,
+      16
+     ],
+     "stagger": 0.5
+    },
+    {
+     "group": [
+      {
+       "rect": [
+        180,
+        5
+       ]
+      },
+      {
+       "fill": "#C8D4EA"
+      }
+     ],
+     "position": [
+      -900,
+      120
+     ]
+    },
+    {
+     "repeater": 6,
+     "position": [
+      0,
+      22
+     ],
+     "stagger": 0.5
+    }
+   ],
+   "anim": {
+    "x": "-1400 -> 0 @33.00s-33.55s in-out-sine"
+   }
+  },
+  {
+   "id": "a-t",
+   "text": "a friend called\njust to hear your voice",
+   "font": "Inter Variable 60 600",
+   "fill": "#F5F1EA",
+   "at": "center 420",
+   "span": "35.95s-39.06s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 20px 12f out-expo"
+  },
+  {
+   "id": "a-ring0",
+   "at": "center 720",
+   "span": "36.00s-39.06s",
+   "shapes": [
+    {
+     "ellipse": [
+      180,
+      180
+     ]
+    },
+    {
+     "stroke": "#F0B25C",
+     "width": 3,
+     "opacity": 0.8
+    }
+   ],
+   "anim": {
+    "scale": "0.7 -> 1.25 @36.00s-37.10s out-cubic",
+    "opacity": "1 -> 0 @36.40s-37.30s in-out-sine"
+   }
+  },
+  {
+   "id": "a-ring1",
+   "at": "center 720",
+   "span": "36.00s-39.06s",
+   "shapes": [
+    {
+     "ellipse": [
+      300,
+      300
+     ]
+    },
+    {
+     "stroke": "#F0B25C",
+     "width": 3,
+     "opacity": 0.8
+    }
+   ],
+   "anim": {
+    "scale": "0.7 -> 1.25 @36.25s-37.35s out-cubic",
+    "opacity": "1 -> 0 @36.65s-37.55s in-out-sine"
+   }
+  },
+  {
+   "id": "a-ring2",
+   "at": "center 720",
+   "span": "36.00s-39.06s",
+   "shapes": [
+    {
+     "ellipse": [
+      420,
+      420
+     ]
+    },
+    {
+     "stroke": "#F0B25C",
+     "width": 3,
+     "opacity": 0.8
+    }
+   ],
+   "anim": {
+    "scale": "0.7 -> 1.25 @36.50s-37.60s out-cubic",
+    "opacity": "1 -> 0 @36.90s-37.80s in-out-sine"
+   }
+  },
+  {
+   "id": "m-t",
+   "text": "everyone you loved\nin one room",
+   "font": "Inter Variable 60 600",
+   "fill": "#F5F1EA",
+   "at": "center 360",
+   "span": "39.31s-43.61s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 20px 12f out-expo"
+  },
+  {
+   "id": "m-dots",
+   "at": "center 700",
+   "span": "39.36s-43.61s",
+   "shapes": [
+    {
+     "group": [
+      {
+       "ellipse": [
+        26,
+        26
+       ]
+      },
+      {
+       "fill": "#C9D2E4"
+      }
+     ],
+     "position": [
+      -260,
+      0
+     ]
+    },
+    {
+     "repeater": 5,
+     "position": [
+      130,
+      0
+     ],
+     "stagger": 0.6
+    },
+    {
+     "repeater": 3,
+     "position": [
+      0,
+      78
+     ],
+     "stagger": 0.6
+    }
+   ],
+   "anim": {
+    "opacity": {
+     "keys": [
+      [
+       39.36,
+       1
+      ],
+      [
+       41.36,
+       1
+      ],
+      [
+       42.56,
+       0.12
+      ]
+     ],
+     "repeat": "hold"
+    }
+   }
+  },
+  {
+   "id": "m-t2",
+   "text": "nobody took a photo",
+   "font": "Inter Variable 44 600",
+   "fill": "#F0B25C",
+   "at": "center 880",
+   "span": "41.56s-43.61s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade 14f out-cubic"
+  },
+  {
+   "id": "w-t",
+   "text": "no countdown on the screen",
+   "font": "Inter Variable 58 600",
+   "fill": "#F5F1EA",
+   "at": "center 430",
+   "span": "43.86s-47.52s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 20px 12f out-expo"
+  },
+  {
+   "id": "w-c",
+   "text": "--:--",
+   "font": "Inter Variable 190 700",
+   "fill": "#5A6172",
+   "at": "center 700",
+   "span": "44.31s-47.03s",
+   "style": {
+    "align": "center"
+   },
+   "anim": {
+    "text": [
+     [
+      44.31,
+      "00:03"
+     ],
+     [
+      44.81,
+      "00:02"
+     ],
+     [
+      45.31,
+      "00:01"
+     ],
+     [
+      45.81,
+      "00:00"
+     ],
+     [
+      46.41,
+      "--:--"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "w-l",
+   "at": "960 640",
+   "shapes": [
+    {
+     "rect": [
+      620,
+      2
+     ]
+    },
+    {
+     "fill": "#2E333D"
+    }
+   ],
+   "span": "43.91s-47.52s"
+  },
+  {
+   "id": "t-t",
+   "text": "right now",
+   "font": "Inter Variable 150 700",
+   "fill": "#F5F1EA",
+   "at": "center 430",
+   "span": "47.77s-53.35s",
+   "style": {
+    "align": "center",
+    "caps": "all",
+    "tracking": -30
+   },
+   "in": "slam 18f out-expo"
+  },
+  {
+   "id": "t-dot",
+   "shapes": [
+    {
+     "ellipse": [
+      22,
+      22
+     ]
+    },
+    {
+     "fill": "#F0B25C"
+    }
+   ],
+   "at": "1480 430",
+   "span": "47.82s-53.35s",
+   "anim": {
+    "opacity": "0.3 -> 1 @47.82s-48.52s in-out-sine repeat ping-pong"
+   },
+   "fx": [
+    {
+     "glow": 24,
+     "intensity": 1.0
+    }
+   ]
+  },
+  {
+   "id": "t-t2",
+   "text": "someone in your life is doing\nsomething for the last time",
+   "font": "Inter Variable 44 500",
+   "fill": "#C9D0DD",
+   "at": "center 760",
+   "span": "50.22s-53.35s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 16px 12f out-cubic"
+  },
+  {
+   "id": "p-left",
+   "shapes": [
+    {
+     "rect": [
+      880,
+      520
+     ],
+     "round": 6
+    },
+    {
+     "fill": "#151A24"
+    }
+   ],
+   "at": "500 470",
+   "span": "53.75s-57.38s"
+  },
+  {
+   "id": "p-right",
+   "shapes": [
+    {
+     "rect": [
+      880,
+      520
+     ],
+     "round": 6
+    },
+    {
+     "fill": "#0C0E13"
+    }
+   ],
+   "at": "1420 470",
+   "span": "53.75s-57.38s"
+  },
+  {
+   "id": "p-now",
+   "text": "now",
+   "font": "Inter Variable 76 700",
+   "fill": "#F5F1EA",
+   "at": "500 470",
+   "span": "53.70s-57.38s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 20px 12f out-expo"
+  },
+  {
+   "id": "p-tom",
+   "text": "tomorrow",
+   "font": "Inter Variable 76 700",
+   "fill": "#4C525F",
+   "at": "1420 470",
+   "span": "53.70s-57.38s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 20px 12f out-expo",
+   "check": {
+    "contrast": "intended"
+   }
+  },
+  {
+   "id": "p-cap",
+   "text": "half listening",
+   "font": "Inter Variable 40 500",
+   "fill": "#9AA3B2",
+   "at": "center 780",
+   "span": "54.35s-57.38s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade 14f out-cubic"
+  },
+  {
+   "id": "p-dim",
+   "span": "53.75s-57.38s",
+   "at": "960 470",
+   "adjust": true,
+   "shapes": [
+    {
+     "rect": [
+      880,
+      520
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "exposure": -1.2
+    }
+   ],
+   "anim": {
+    "opacity": "0 -> 0.85 @55.65s-56.65s in-out-sine"
+   }
+  },
+  {
+   "id": "q-t",
+   "text": "look up.",
+   "font": "Inter Variable 168 700",
+   "fill": "#F5F1EA",
+   "at": "center 540",
+   "span": "57.63s-59.99s",
+   "style": {
+    "align": "center",
+    "caps": "normal",
+    "tracking": -40
+   },
+   "in": "slam 14f out-expo"
+  },
+  {
+   "id": "q-dot",
+   "shapes": [
+    {
+     "ellipse": [
+      18,
+      18
+     ]
+    },
+    {
+     "fill": "#F0B25C"
+    }
+   ],
+   "at": "960 300",
+   "span": "57.73s-59.99s",
+   "fx": [
+    {
+     "glow": 34,
+     "intensity": 1.0
+    }
+   ],
+   "anim": {
+    "scale": "0.6 -> 1.4 @57.73s-58.33s out-cubic"
+   }
+  },
+  {
+   "id": "z-1",
+   "text": "not the length of it",
+   "font": "Inter Variable 66 600",
+   "fill": "#B9C1D0",
+   "at": "center 400",
+   "span": "60.34s-62.39s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 18px 12f out-expo"
+  },
+  {
+   "id": "z-2",
+   "text": "how many times\nyou noticed",
+   "font": "Inter Variable 92 700",
+   "fill": "#F5F1EA",
+   "at": "center 620",
+   "span": "61.99s-66.46s",
+   "style": {
+    "align": "center",
+    "caps": "normal"
+   },
+   "in": "fade-up 22px 14f out-expo"
+  },
+  {
+   "id": "z-l",
+   "at": "960 810",
+   "shapes": [
+    {
+     "rect": [
+      700,
+      2
+     ]
+    },
+    {
+     "fill": "#3A3F4A"
+    }
+   ],
+   "span": "62.29s-66.66s",
+   "anim": {
+    "scale-x": "0 -> 1 @62.29s-63.09s out-cubic"
+   }
+  },
+  {
+   "id": "z-dot",
+   "shapes": [
+    {
+     "ellipse": [
+      16,
+      16
+     ]
+    },
+    {
+     "fill": "#F0B25C"
+    }
+   ],
+   "at": "960 810",
+   "span": "62.79s-67.46s",
+   "fx": [
+    {
+     "glow": 26,
+     "intensity": 1.0
+    }
+   ],
+   "anim": {
+    "opacity": "1 -> 0.15 @64.66s-65.66s in-out-sine"
+   }
+  },
+  {
+   "id": "cap-01",
+   "text": "Somewhere in your first year",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "0.95s-2.41s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-02",
+   "text": "someone put you down for the",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "2.46s-3.47s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-03",
+   "text": "last time",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "3.46s-4.26s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-04",
+   "text": "You didn't notice They didn't",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "5.38s-7.06s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-05",
+   "text": "either",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "7.05s-7.60s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-06",
+   "text": "That's how a whole life works",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "8.33s-9.88s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-07",
+   "text": "The important things leave quietly",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "9.94s-11.71s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-08",
+   "text": "Two and a half billion heartbeats",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "12.43s-14.47s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-09",
+   "text": "Six hundred million breaths Four",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "14.53s-16.61s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-10",
+   "text": "thousand weeks That is the entire",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "16.60s-18.66s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-11",
+   "text": "budget",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "18.65s-19.26s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-12",
+   "text": "You spend the first twenty years",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "20.18s-21.64s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-13",
+   "text": "collecting firsts",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "21.63s-22.79s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-14",
+   "text": "and the rest of it spending",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "23.73s-24.78s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-15",
+   "text": "lasts without ever being told",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "24.77s-26.57s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-16",
+   "text": "The last time you were carried",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "27.28s-28.77s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-17",
+   "text": "The last time someone knelt down",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "29.65s-31.13s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-18",
+   "text": "and tied your shoes",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "31.12s-32.34s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-19",
+   "text": "The last time you ran for",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "33.05s-34.29s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-20",
+   "text": "no reason at all",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "34.28s-35.35s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-21",
+   "text": "The last time a friend called",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "36.05s-37.51s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-22",
+   "text": "just to hear your voice",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "37.50s-38.70s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-23",
+   "text": "The last time you were in",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "39.41s-40.37s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-24",
+   "text": "a room with everyone you loved",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "40.36s-41.88s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-25",
+   "text": "and nobody took a photo",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "41.87s-43.24s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-26",
+   "text": "None of them come with a",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "43.96s-44.74s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-27",
+   "text": "warning There is no countdown on",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "44.73s-46.54s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-28",
+   "text": "the screen",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "46.53s-47.16s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-29",
+   "text": "Which means right now on this",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "47.87s-49.32s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-30",
+   "text": "ordinary Tuesday someone in your",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "49.31s-51.03s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-31",
+   "text": "life is doing something for the",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "51.02s-52.24s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-32",
+   "text": "last time",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "52.23s-53.03s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-33",
+   "text": "And you are there Half listening",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "53.80s-55.75s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-34",
+   "text": "Thinking about tomorrow",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "55.81s-57.07s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-35",
+   "text": "Look up That's the whole trick",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "57.78s-59.71s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-36",
+   "text": "A life is not the length",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "60.44s-61.67s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-37",
+   "text": "of it It is how many",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "61.66s-62.83s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  },
+  {
+   "id": "cap-38",
+   "text": "times you noticed",
+   "font": "Inter Variable 40 500",
+   "fill": "#F5F1EA",
+   "at": "center 962",
+   "span": "62.82s-63.89s",
+   "style": {
+    "align": "center",
+    "stroke": "#07070A",
+    "stroke-width": 7
+   }
+  }
+ ]
+}
