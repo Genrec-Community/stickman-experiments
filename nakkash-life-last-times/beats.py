@@ -1,0 +1,18 @@
+BEATS = [
+ ("hook", "Somewhere in your first year, someone put you down for the last time."),
+ ("unnoticed", "You didn't notice. They didn't either."),
+ ("rule", "That's how a whole life works. The important things leave quietly."),
+ ("numbers", "Two and a half billion heartbeats. Six hundred million breaths. Four thousand weeks. That is the entire budget."),
+ ("firsts", "You spend the first twenty years collecting firsts,"),
+ ("lasts", "and the rest of it spending lasts, without ever being told."),
+ ("carried", "The last time you were carried."),
+ ("shoes", "The last time someone knelt down and tied your shoes."),
+ ("run", "The last time you ran, for no reason at all."),
+ ("called", "The last time a friend called, just to hear your voice."),
+ ("room", "The last time you were in a room with everyone you loved, and nobody took a photo."),
+ ("warning", "None of them come with a warning. There is no countdown on the screen."),
+ ("tuesday", "Which means right now, on this ordinary Tuesday, someone in your life is doing something for the last time."),
+ ("half", "And you are there. Half listening. Thinking about tomorrow."),
+ ("look", "Look up. That's the whole trick."),
+ ("close", "A life is not the length of it. It is how many times you noticed."),
+]
